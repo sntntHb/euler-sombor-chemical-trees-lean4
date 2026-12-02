@@ -1,0 +1,119 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\EU}{\mathrm{EU}}
+
+\title{Maximal Euler--Sombor Index of Chemical Trees with Fixed Order and Segment Number: Complete Resolution and Lean 4 Formalization}
+\author{\texttt{sntntHb}}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We completely resolve Open Problem~(O1) posed by Ali, Gutman, R\'eti, Albalahi, and Hamza (\emph{Discrete Math.\ Lett.}\ \textbf{17}, 2026, p.~107; DOI: \texttt{10.47443/dml.2026.056}): determining the maximum Euler--Sombor index
+\[
+\EU(T) = \sum_{uv \in E(T)} \sqrt{d_T(u)^2 + d_T(v)^2 + d_T(u)d_T(v)}
+\]
+over all chemical trees ($\Delta(T) \le 4$) of order $n$ having exactly $k$ segments, and characterizing all extremal graphs. We prove exact feasibility ($k \neq 2$; feasible pairs are $(k=1, n \ge 2)$ and $(k \ge 3, n \ge k+1)$), establish the sharp upper bound $\EU(T) \le \EU^*(n,k)$ for all feasible $(n,k)$, prove necessary and sufficient extremal conditions uncovering a structural phase transition for $k = 3t+1 \ge 20$ between branching skeletons $\mathcal{A}=(0,6,t-5)$ and $\mathcal{B}=(1,4,t-4)$, construct explicit realizing chemical trees for every feasible $(n,k)$, and exhibit an explicit pair of non-isomorphic optimal trees at $(k=20, n=27)$ sharing identical edge-type counts $m_{i,j}$ yet distinguished by a degree-$2$ vertex adjacent to two degree-$3$ vertices. As a companion contribution, we also formalize the general chemical $k$-cyclic minimization linear program and verify concrete $10$-vertex connected bicyclic and tricyclic witnesses. Every theorem is formalized and verified from scratch in pure Lean~4 (\texttt{v4.36.0}, 8,067 lines, 1,908 audited declarations, zero external imports) and corroborated by an independent pure-stdlib Python suite.
+\end{abstract}
+
+\section{Introduction and Literature Distinction}
+
+The **Euler--Sombor index** of a simple graph $G = (V, E)$ with vertex degrees $d_G(u)$ is
+\begin{equation}
+\EU(G) = \sum_{uv \in E(G)} \sqrt{d_G(u)^2 + d_G(v)^2 + d_G(u)d_G(v)}.
+\end{equation}
+A **chemical graph** (or molecular graph) is a simple graph $G$ satisfying $\Delta(G) \le 4$. A **segment** of a tree $T$ is a maximal nontrivial path $P : v_1 v_2 \dots v_r$ ($r \ge 2$) whose endpoints have $d_T(v_1), d_T(v_r) \neq 2$ while every internal vertex has $d_T(v_i) = 2$ ($2 \le i \le r-1$).
+
+While Su~\cite{Su2025Seg} determined the extremal Euler--Sombor trees of fixed order and segment number without degree constraints, the open-access 2026 survey by Ali, Gutman, R\'eti, Albalahi, and Hamza~\cite[p.~107]{Ali2026} explicitly stated that for chemical trees ($\Delta(T) \le 4$), determining the maximum $\EU(T)$ for a fixed order $n$ and segment number $k$ and characterizing all extremal graphs remained open (Open Problem~(O1)). We distinguish this carefully from Sekar, Das, Balachandran, and Elumalai~\cite{Sekar2026}, which resolved the corresponding problem for the *elliptic Sombor index* ($ESO$) alongside Kızılırmak's problems, leaving Open Problem~(O1) for the *Euler--Sombor index* on chemical trees open. Likewise, Li and Jahanbani~\cite{LiJahanbani2026} studied minimum chemical bicyclic/tricyclic graphs separately (closed-access full text; excluded from external claims beyond its abstract).
+
+Because $\Delta(T) \le 4$, every edge-weight radical in a chemical tree without isolated vertices lies in the $\mathbb{Z}$-span of the six square roots $\{\sqrt{3}, \sqrt{7}, \sqrt{13}, \sqrt{19}, \sqrt{21}, \sqrt{37}\}$ (corresponding to unordered pairs $\{i,j\} \subseteq \{1,2,3,4\}$ via $i^2+j^2+ij$, noting $\sqrt{1^2+1^2+1}=\sqrt{3}$, $\sqrt{2^2+2^2+4}=2\sqrt{3}$, $\sqrt{4^2+4^2+16}=4\sqrt{3}$, $\sqrt{3^2+3^2+9}=3\sqrt{3}$). Thus every comparison holds algebraically in any ordered commutative ring $R$ equipped with a `RadModel R` witnessing positive square roots of $\{3,7,13,19,21,37\}$.
+
+\section{Main Theorem: Complete Resolution of Open Problem (O1)}
+
+For a tree $T$ of order $n \ge 2$ with $\Delta(T) \le 4$, let $n_d = |\{v : d_T(v)=d\}|$ for $d \in \{1,2,3,4\}$ and let $m_{i,j}$ denote the multiplicity of edges with endpoint degrees $\{i,j\}$. Standard degree-counting gives
+\[
+n_1 = 2 + n_3 + 2n_4, \qquad k = n_1 + n_3 + n_4 - 1 = 1 + 2n_3 + 3n_4, \qquad n_2 = n - k - 1.
+\]
+Hence $k = 2$ is impossible, and feasible pairs $(n,k)$ are precisely $(k=1, n \ge 2)$ and $(k \ge 3, n \ge k+1)$.
+
+\subsection{Segment Decomposition and Linear-Program Identity}
+For $k \ge 3$, contracting every degree-$2$ chain produces a branching tree $\widetilde{T}$ on the $b = n_3 + n_4$ vertices of degrees $3$ and $4$, leaving $e_{i,j}$ internal edges between branching vertices of degrees $i,j \in \{3,4\}$ and $n_1$ pendent segments. Letting $s_{i,j} \in \{0, \dots, e_{i,j}\}$ count subdivided branching edges and $s_{1,3}, s_{1,4}$ count subdivided pendent segments (with $n_2$ degree-$2$ vertices distributed across subdivided segments), exact radical algebra (`three_mul_euRadVec_eq_lp`) eliminates pendent leaf-edge parameters and expresses $3\,\EU(T)$ as a linear combination of:
+\begin{enumerate}
+\item fixed $(n,k)$ baseline plus the excess $n_3$ above its modular minimum `optN3(k)`,
+\item the $(3,3)$-edge excess and branching count $(e_{33}, e_{34}, e_{44})$,
+\item the placement of subdivisions: prioritizing $(4,4)$-edges ($s_{44}$), then $(3,4)$-edges ($s_{34}$), then $(3,3)$-edges ($s_{33}$), avoiding pendent subdivisions ($s_{13}=s_{14}=0$), and putting all excess degree-$2$ vertices on already subdivided segments (`extraDeg2` forming $(2,2)$-edges of weight $2\sqrt{3}$).
+\end{enumerate}
+
+\begin{theorem}[Sharp Upper Bound and Full Characterization, Lean~4: \texttt{chemical\_tree\_segment\_max}, \texttt{chemical\_tree\_segment\_max\_iff}]\label{thm:o1}
+Let $T$ be a chemical tree ($\Delta(T) \le 4$) of order $n \ge 2$ with $k$ segments. Then $k \neq 2$ and $\EU(T) \le \EU^*(n,k)$, with equality if and only if $T$ arises from the optimal configuration for $(n,k)$:
+\begin{enumerate}
+\item For $k = 1$ ($n \ge 2$): $T \cong P_n$, achieving $\EU^*(n,1) = \sqrt{3}$ ($n=2$) or $2\sqrt{7} + (n-3)(2\sqrt{3})$ ($n \ge 3$).
+\item For $k = 3$ ($n \ge 4$): uniquely $(n_3, n_4) = (1,0)$, subdividing at most one $(1,3)$-edge into one $(1,2)$ + $(2,3)$ chain plus $n - 5$ internal $(2,2)$-edges ($n \ge 5$).
+\item For $k = 4$ ($n \ge 5$): uniquely $(n_3, n_4) = (0,1)$, subdividing at most one $(1,4)$-edge into one $(1,2)$ + $(2,4)$ chain plus $n - 6$ internal $(2,2)$-edges ($n \ge 6$).
+\item For $k \ge 5$ ($n \ge k+1$, $n_2 = n - k - 1$): optimal $(n_3, n_4)$ is uniquely fixed by $(k-1) \bmod 3$:
+\begin{itemize}
+\item $k - 1 = 3t$ ($t \ge 2$): $(n_3, n_4) = (0,t)$ with branching skeleton $(e_{33}, e_{34}, e_{44}) = (0, 0, t-1)$.
+\item $k - 1 = 3t + 2$ ($t \ge 1$): $(n_3, n_4) = (1,t)$ with $(0, \min(3,t), t - \min(3,t))$.
+\item $k - 1 = 3t + 1$ ($t \ge 0$): $(n_3, n_4) = (2,t)$, exhibiting a \textbf{phase transition} for $t \ge 5$ ($k \ge 20$):
+  \begin{itemize}
+  \item $t = 0$ ($k=7$): $(1,0,0)$; \qquad $1 \le t \le 4$: $(1,t,0)$;
+  \item $t \ge 5$ and $n_2 \le t - 5$: uniquely Skeleton $\mathcal{A} = (0, 6, t - 5)$;
+  \item $t \ge 5$ and $t - 4 \le n_2 \le t$: uniquely Skeleton $\mathcal{B} = (1, 4, t - 4)$;
+  \item $t \ge 5$ and $n_2 \ge t + 1$: \textbf{exact tie} between $\mathcal{A} = (0, 6, t - 5)$ and $\mathcal{B} = (1, 4, t - 4)$.
+  \end{itemize}
+\end{itemize}
+In all $k \ge 5$ extremal trees, subdivisions strictly fill $(4,4)$-edges first, then $(3,4)$-edges, then $(3,3)$-edges, with zero pendent subdivisions ($s_{13}=s_{14}=0$) and remaining $n_2 - (s_{44}+s_{34}+s_{33})$ degree-$2$ vertices placed as internal $(2,2)$-edges.
+\end{enumerate}
+\end{theorem}
+
+The residue-$1$ transition for $t \ge 5$ ($k \ge 20$) is driven by exact radical inequalities (`cmp_BA_small`, `cmp_AB_unsub`, `cmp_BA_mid` in Lean~4): subdividing a $(4,4)$-edge vs.\ a $(3,3)$-edge trades $2\sqrt{21}+3\sqrt{3}$ against $4\sqrt{7} - 2\sqrt{13} + 4\sqrt{3}$, flipping sign across $n_2 = t-5 \dots t+1$.
+
+\subsection{Constructive Realizability and Non-Isomorphic Extremal Tie Witness}
+
+\begin{theorem}[All-Feasible Constructive Realizability, Lean~4: \texttt{optEuRadVec\_achievable}]\label{thm:realize}
+For every $n, k \in \mathbb{N}$ satisfying $(k = 1 \wedge n \ge 2) \vee (k \ge 3 \wedge k+1 \le n)$, there exists an explicit connected simple chemical tree $G$ on $n$ vertices with $k$ segments such that $\EU(G) = \EU^*(n,k)$ identically.
+\end{theorem}
+
+\begin{theorem}[Non-Isomorphic Extremal Tie Witness, Lean~4: \texttt{tieWitness\_k20\_n27}]\label{thm:tie}
+At $(k = 20, n = 27)$ ($t=5$, $n_2 = 6$), there exist two extremal simple chemical trees $G_{\mathcal{A}}, G_{\mathcal{B}}$ on $27$ vertices (constructed from skeletons $\mathcal{A}=(0,6,0)$ and $\mathcal{B}=(1,4,1)$) with identical segment counts $k=20$, identical optimal index $\EU^*(27,20)$, and identical edge-type multiplicity vectors $(m_{i,j})$, yet $G_{\mathcal{A}} \not\cong G_{\mathcal{B}}$: $G_{\mathcal{B}}$ contains a degree-$2$ vertex adjacent to two distinct degree-$3$ vertices, whereas $G_{\mathcal{A}}$ contains none.
+\end{theorem}
+
+\section{General Chemical $k$-Cyclic Minimization Linear Program}
+
+For any connected chemical graph $G$ of order $n \ge 1$ without isolated vertices and cyclomatic number $k = e - n + 1$, eliminating $(m_{2,3}, m_{3,3})$ yields (`six_mul_kcyclic_lp_eq`):
+\[
+6\,\EU(G) = \bigl(-18n + 90(k-1)\bigr)\sqrt{3} + \bigl(12n - 24(k-1)\bigr)\sqrt{19} + m_{2,2}\kappa_{2,2} + \sum_{(i,j)\in\mathcal{P}} m_{i,j}\kappa_{i,j},
+\]
+where $\mathcal{P} = \{(1,1),(1,2),(1,3),(1,4),(2,4),(3,4),(4,4)\}$, every penalty reduced cost $\kappa_{i,j} > 0$ (`kc11_pos`--`kc44_pos`), and $\kappa_{2,2} = 30\sqrt{3}-12\sqrt{19} < 0$ (`kc22_neg`). Consequently (`kcyclic_lower_bound_lp`, `kcyclic_lp_tight_m22_lt`), all LP-tight graphs have edge degrees inside $\{2,3\}$ and strictly larger $m_{2,2}$ yields strictly smaller $\EU(G)$. Explicit $10$-vertex connected witnesses (`minTricyclic_10_props`, `subdivK4_10_props`, `theta344_10_props`) verify these bounds in Lean~4.
+
+\section{Formalization and Numerical Verification}
+
+\begin{itemize}
+\item \textbf{Pure Lean~4 Formalization (\texttt{EulerSombor.lean}, 8,067 lines):} Compiles cleanly under \texttt{leanprover/lean4:v4.36.0} with zero external imports and zero placeholders; \texttt{lean\_check.py} passes axiom audit across \textbf{1,908 declarations} using only \texttt{[propext, Classical.choice, Quot.sound]}.
+\item \textbf{Independent Python Suite (\texttt{verify\_all.py}):} Pure-stdlib Python verification checks (1) all radical inequality certificates, (2) explicit tree constructions for $k \in \{1\}\cup[3..30]$, $n \le k+14$, (3) exhaustive enumeration of all 664 chemical trees ($n=2..12$), (4) exhaustive segment-space checks for $k=3..26$, and (5) chemical bicyclic (top-3) & tricyclic (top-7) rankings ($n=10..12$), all passing with exit code~0.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Ali2026} A.~Ali, I.~Gutman, T.~R\'eti, A.~M.~Albalahi, and A.~E.~Hamza, \emph{Survey on extremal results and bounds for elliptic Sombor and Euler--Sombor indices}, Discrete Math.\ Lett.\ \textbf{17} (2026), 101--112, DOI: \texttt{10.47443/dml.2026.056}.
+\bibitem{Su2025Seg} G.~Su, \emph{Extremal Euler--Sombor indices of trees with a given number of segments}, AIMS Math.\ \textbf{10} (2025), 27677--27695, DOI: \texttt{10.3934/math.20251217}.
+\bibitem{Sekar2026} S.~Sekar, K.~C.~Das, S.~Balachandran, and S.~Elumalai, \emph{Open problems on Euler (elliptic) Sombor index of graphs}, J.\ Comb.\ Optim.\ (2026), DOI: \texttt{10.1007/s10878-026-01456-x}.
+\bibitem{LiJahanbani2026} J.~Li and A.~Jahanbani, \emph{Open problems on Euler-Sombor index of chemical graphs}, Quaest.\ Math.\ \textbf{49} (2026), 1461--1470, DOI: \texttt{10.2989/16073606.2026.2677483}.
+\end{thebibliography}
+
+\end{document}

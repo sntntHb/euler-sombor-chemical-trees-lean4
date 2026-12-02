@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this proof or Lean 4 formalization, please cite it as below."
+title: "Maximal Euler-Sombor Index of Chemical Trees with Fixed Order and Segment Number: Complete Resolution and Lean 4 Formalization"
+version: "1.0.0"
+date-released: "2026-12-03"
+license: MIT
+authors:
+  - alias: "sntntHb"
+repository-code: "https://github.com/sntntHb/euler-sombor-chemical-trees-lean4"
+url: "https://github.com/sntntHb/euler-sombor-chemical-trees-lean4"
+keywords:
+  - Euler-Sombor index
+  - chemical trees
+  - segment number
+  - extremal graph theory
+  - chemical graph theory
+  - Lean 4
+  - formal verification

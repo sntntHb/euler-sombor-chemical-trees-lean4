@@ -1,0 +1,22 @@
+{
+  "title": "Maximal Euler-Sombor Index of Chemical Trees with Fixed Order and Segment Number: Complete Resolution and Lean 4 Formalization",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Complete resolution and machine-checked Lean 4 v4.36.0 formalization of Open Problem (O1) posed by Ali, Gutman, Reti, Albalahi, and Hamza (Discrete Mathematics Letters 17, 2026, p. 107; DOI: 10.47443/dml.2026.056): maximizing the Euler-Sombor index EU(T) = sum_{uv in E(T)} sqrt(d_u^2 + d_v^2 + d_u d_v) over all chemical trees (Delta(T) <= 4) of order n with exactly k segments. Proves exact feasibility (k != 2), exact maximum EU*(n, k), complete necessary-and-sufficient extremal characterization across all (n, k) including the residue-1 phase transition for k = 3t + 1 >= 20, constructive realizability for every feasible (n, k), and an explicit non-isomorphic extremal tie witness at (k = 20, n = 27). Also formalizes general chemical k-cyclic minimization LP bounds and 10-vertex connected witnesses. Zero external imports, 1,908 verified Lean 4 declarations, and 5/5 pure-stdlib Python test suites.",
+  "creators": [
+    {
+      "name": "sntntHb"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "Euler-Sombor index",
+    "chemical trees",
+    "segment number",
+    "extremal graph theory",
+    "chemical graph theory",
+    "Lean 4",
+    "formal verification"
+  ],
+  "notes": "Self-contained pure Lean 4 v4.36.0 formalization (zero Mathlib, 1,908 audited declarations) and pure-stdlib Python verification."
+}
