@@ -1,5 +1,8 @@
 # Maximal Euler–Sombor Index of Chemical Trees with Fixed Order and Segment Number (Lean 4)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24763717.svg)](https://doi.org/10.5281/zenodo.24763717)
+[![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24763716.svg)](https://doi.org/10.5281/zenodo.24763716)
+
 Complete rigorous resolution and pure Lean 4 (`v4.36.0`) formalization of **Open Problem (O1)** posed by Ali, Gutman, Réti, Albalahi, and Hamza (*Discrete Mathematics Letters* **17**, 2026, p. 107; DOI: `10.47443/dml.2026.056`): maximizing the Euler–Sombor index
 
 $$
@@ -11,6 +14,7 @@ over all chemical trees ($\Delta(T) \le 4$) of order $n$ with exactly $k$ segmen
 - **Full Paper (LaTeX):** [`paper/euler_sombor_chemical_trees.tex`](paper/euler_sombor_chemical_trees.tex)
 - **Pure Lean 4 Formalization:** [`EulerSombor.lean`](EulerSombor.lean) (`leanprover/lean4:v4.36.0`, 8,067 lines, 1,908 verified declarations `[PASS]`, zero external imports)
 - **Python Verification Suite:** [`verify_all.py`](verify_all.py) (pure Python stdlib, 5/5 suites passing)
+- **Zenodo Archive:** Concept DOI [`10.5281/zenodo.24763716`](https://doi.org/10.5281/zenodo.24763716) | Version DOI (`v1.0.0`) [`10.5281/zenodo.24763717`](https://doi.org/10.5281/zenodo.24763717)
 
 ## Summary of Main Theorems
 
