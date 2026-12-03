@@ -1,5 +1,7 @@
 # Maximal Euler–Sombor Index of Chemical Trees with Fixed Order and Segment Number (Lean 4)
 
+[![Verify Lean 4](https://github.com/sntntHb/euler-sombor-chemical-trees-lean4/actions/workflows/verify.yml/badge.svg)](https://github.com/sntntHb/euler-sombor-chemical-trees-lean4/actions/workflows/verify.yml)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24763717.svg)](https://doi.org/10.5281/zenodo.24763717)
 [![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24763716.svg)](https://doi.org/10.5281/zenodo.24763716)
 
